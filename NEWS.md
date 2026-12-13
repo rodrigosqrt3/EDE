@@ -1,3 +1,31 @@
+# EDE 0.5.0
+
+## New features
+
+### Extreme-value estimators
+
+- `fraga_alves_neves2014(bound = TRUE)` adds the approximate one-sided upper
+  confidence bound of Fraga Alves, Neves & Rosario (2016, equation 14), with
+  the extreme value index and scale estimated as in their equations 19-21.
+  It holds only when the estimated index is in (-1/2, 0) and is `NA` with a
+  warning otherwise. The paper's application data are not published, so the
+  bound is tested against its closed form and by simulation.
+
+### Bayesian models
+
+- `alroy2014()` gains the variants described in Alroy (2014):
+  `dummy_presence` (detail 6), `copernican` (detail 2), `effort` for
+  sampling controls with several sampling events per time unit (details 7
+  and 8), and `rate = "ml"` or `"posterior"` to estimate the disappearance
+  probability `E` by the paper's Alternative Method (equation 5) instead of
+  from the range.
+
+## Documentation
+
+- `mccarthy1998()` explains that the time unit can be finer than a year.
+- The `(np + 1) / (np - 1)` formula in the help of `alroy2014()` no longer
+  triggers roxygen's inline-code parser.
+
 # EDE 0.4.0
 
 An extreme-value toolkit, methods for radiometrically dated records and

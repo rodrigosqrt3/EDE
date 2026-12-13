@@ -54,10 +54,10 @@ rate is $a = 1$ ($\xi = -1$) and a rate falling linearly to zero is $a = 2$
 | `strauss1989()` | Uniform sighting times between the true endpoints | distinct times | estimate, upper bound |
 | `ole()` | Weibull domain, $k$ latest events | every sighting event, $k$ | estimate, two-sided interval |
 | `hall_wang1999()` | Weibull domain, $k$ latest sightings | distinct times, $k$ | estimate, exact interval |
-| `fraga_alves_neves2014()` | Gumbel domain with a finite endpoint | distinct times, $k$ | estimate |
+| `fraga_alves_neves2014()` | Gumbel domain with a finite endpoint; the optional bound needs $-1/2 < \xi < 0$ | distinct times, $k$ | estimate, optional approximate upper bound |
 | `dekkers1989()` | Any domain of attraction; estimates $\xi$ | distinct times, origin, $k$ | $\xi$, endpoint, interval of $\xi$ |
 | `smith1985()` | Weibull domain, regular only for $\xi > -1/2$ | distinct times, $k$ | shape, endpoint, profile interval |
-| `alroy2014()` | Bayesian; prior extinction rate from the length of the observed range, sampling probability from the frequency of sightings in it | binary time units | posterior probability of extinction per unit, estimate, credible limits |
+| `alroy2014()` | Bayesian; prior extinction rate from the length of the observed range (or by likelihood), sampling probability from the frequency of sightings in it | binary time units, optionally sampling events per unit | posterior probability of extinction per unit, estimate, credible limits |
 | `solow2006()` | True ages uniform between two endpoints, normal dating error with known standard deviation | dated ages with errors, $k$ | estimate, profile-likelihood interval |
 | `bradshaw2012()` | Sighting-rate model of `mcinerny2006()` for each $k$, inverse-span weights, resampled dating errors | dated ages with errors | median, quantile interval |
 | `solow1996()` | Independent stationary Poisson processes in several taxa; common endpoint | number, lowest and highest find of each taxon | test, interval |
@@ -123,8 +123,8 @@ Coverage is the probability that the interval contains $\tau$; an unbounded
 upper limit contains it trivially, which is why the share of finite limits is
 reported next to it. A calibrated $95\%$ interval has coverage near $0.95$,
 with Monte Carlo standard error about $0.007$ at 1000 replicates.
-`fraga_alves_neves2014()` and `dekkers1989()` return no interval and are
-judged on bias only.
+`fraga_alves_neves2014()` (whose bound is optional) and `dekkers1989()`
+return no interval with their default arguments and are judged on bias only.
 
 ## Results
 

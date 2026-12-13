@@ -62,7 +62,12 @@ as quoted by Stephens (1981). By default
 
 `fraga_alves_neves2014()` is a closed-form estimator for the Gumbel domain
 with a finite endpoint (Fraga Alves & Neves 2014). It is never earlier than
-the last sighting and returns no interval.
+the last sighting and by default returns no interval. With `bound = TRUE` it
+adds the approximate upper bound of Fraga Alves, Neves & Rosario (2016),
+which holds only when the estimated index lies in $(-1/2, 0)$, that is, when
+the sighting rate falls gradually to zero, and is `NA` otherwise. In
+simulations its coverage was below the nominal level when the index is close
+to 0 (see its help page).
 
 ```{r}
 ole(sd)
