@@ -1,0 +1,10 @@
+^\.Rproj\.user$
+^.*\.Rproj$
+^cran-comments\.md$
+^Artigos_EDE$
+^data-raw$
+^\.github$
+^codemeta\.json$
+^CITATION\.cff$
+^LICENSE$
+^\.gitignore$
