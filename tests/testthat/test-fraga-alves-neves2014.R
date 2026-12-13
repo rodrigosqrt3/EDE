@@ -57,6 +57,55 @@ test_that("fraga_alves_neves2014 counts events only when asked", {
   expect_error(fraga_alves_neves2014(d, k = 3), "cannot exceed")
 })
 
+declining <- c(1901:1910, 1912:1915, 1917, 1918, 1920, 1921, 1923, 1925,
+               1927, 1929, 1931, 1934, 1937, 1940, 1944, 1950, 1958)
+
+test_that("the upper bound is equation 14 of Fraga Alves et al. (2016)", {
+  k <- 14
+  sd <- sighting_data(data.frame(year = declining, sightings = 1))
+  res <- fraga_alves_neves2014(sd, k = k, bound = TRUE, alpha = 0.1)
+  t <- sort(declining, decreasing = TRUE)
+  e <- t[1:k] - t[k + 1]
+  n1 <- mean(e)
+  n2 <- mean(e^2)
+  g <- 1 - 1 / (2 * (1 - n1^2 / n2))            # equation 19
+  a <- n1 * (1 - g)                             # equation 20
+  h <- (1 / g) * ((2^(-g) - 1) / (g * log(2)) + 1)   # equation 11
+  q <- (-log(0.1))^(-g) / g
+  expect_equal(res$gamma, g)
+  expect_equal(res$scale, a)
+  expect_equal(res$upper, res$estimate - a * (h + k^g * q))
+  expect_equal(res$estimate, fraga_alves_neves2014(sd, k = k)$estimate)
+  expect_gt(res$upper, res$estimate)
+  expect_equal(res$alpha, 0.1)
+  expect_equal(res$interval_type, "one-sided")
+  expect_true(is.na(res$lower))
+  # a smaller alpha gives a later bound
+  expect_gt(fraga_alves_neves2014(sd, k = k, bound = TRUE,
+                                  alpha = 0.01)$upper, res$upper)
+})
+
+test_that("the bound is NA when the index is outside (-1/2, 0)", {
+  expect_warning(res <- fraga_alves_neves2014(rec(), k = 5, bound = TRUE),
+                 "not in \\(-1/2, 0\\)")
+  expect_true(is.na(res$upper))
+  expect_lt(res$gamma, -0.5)
+  expect_error(fraga_alves_neves2014(rec(), bound = TRUE, alpha = 2), "alpha")
+})
+
+test_that("the bound has roughly its coverage for a moderately negative index", {
+  skip_on_cran()
+  # Beta model 4 of the paper with gamma = -0.4 and end-point 1
+  set.seed(4)
+  hit <- replicate(200, {
+    x <- unique(1 - stats::runif(1000)^0.4)
+    d <- sighting_data(data.frame(time = x, count = 1))
+    r <- suppressWarnings(fraga_alves_neves2014(d, k = 100, bound = TRUE))
+    r$upper >= 1
+  })
+  expect_gt(mean(hit, na.rm = TRUE), 0.8)
+})
+
 test_that("fraga_alves_neves2014 validates its inputs", {
   expect_error(fraga_alves_neves2014(data.frame(1)), "sighting_data")
   expect_error(fraga_alves_neves2014(rec(), k = 0), "at least 1")

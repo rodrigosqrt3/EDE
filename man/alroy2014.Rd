@@ -14,6 +14,10 @@ alroy2014(
   adjust_range = TRUE,
   truncated = FALSE,
   run_based = FALSE,
+  dummy_presence = FALSE,
+  copernican = FALSE,
+  effort = NULL,
+  rate = c("range", "ml", "posterior"),
   data_out = FALSE
 )
 }
@@ -33,13 +37,26 @@ for an equal-tailed credible interval.}
 the first sighting and cannot be later than it.}
 
 \item{adjust_range}{Correct the range for sighting failures
-(\code{r (np + 1) / (np - 1)}).}
+(\code{(np + 1) / (np - 1) * r}).}
 
 \item{truncated}{If \code{TRUE}, the first sighting is not the first appearance of
 the species, which changes the sampling probability (see above).}
 
 \item{run_based}{Use the sampling probabilities conditioned on the preceding
 unit.}
+
+\item{dummy_presence}{Subtract a dummy presence from the numerator of \code{ps}.}
+
+\item{copernican}{Double the range used to compute the prior \code{E}.}
+
+\item{effort}{Optional number of sampling events in each time unit, a
+vector of non-negative whole numbers with one value for every unit from
+the first sighting to \code{test_year}, in order. Each value must be at least
+the number of sightings of the focal species in that unit (\code{sd$count}).}
+
+\item{rate}{How \code{E} is obtained: \code{"range"} (default) from the observed
+range, \code{"ml"} by maximum likelihood, or \code{"posterior"} as the posterior
+mean under a uniform prior.}
 
 \item{data_out}{If \code{TRUE}, return the shadow values as a data frame instead
 of the estimate.}
@@ -49,8 +66,8 @@ An \link{ede_estimate} object with \code{estimate} the first time unit at which
 the shadow value is at least 0.5 and the credible limits in \code{lower} and
 \code{upper} (\code{NA}, with a warning, when not reached by \code{test_year}), and the
 components \code{shadow} (a data frame with \code{time} and \code{e}), \code{E}, \code{ps}, \code{r},
-\code{n_presence} and \code{n_absence}. With \code{data_out = TRUE} the data frame of
-shadow values.
+\code{n_presence} and \code{n_absence} (time units, or sampling events when \code{effort}
+is given). With \code{data_out = TRUE} the data frame of shadow values.
 }
 \description{
 Posterior probability that a species is extinct, interval by interval after
@@ -72,7 +89,7 @@ The range \code{r} is the number of time units from \code{base} (by default the 
 sighting) to the last sighting, both included, and the sighting
 probability uses the \code{np} units with sightings and the \code{na} units without
 them between the first and the last sighting, \code{ps = (np - 2) / (np - 2 + na)} (the first and last presences are required to exist). With
-\code{adjust_range = TRUE} the range is replaced by \code{r (np + 1) / (np - 1)}, the
+\code{adjust_range = TRUE} the range is replaced by \code{(np + 1) / (np - 1) * r}, the
 correction of Strauss & Sadler (1989) used in the simulations of the paper.
 The paper's remarks on how to choose the range apply: the species may be
 older than the record (\code{truncated = TRUE} uses \code{ps = (np - 1) / (np - 1 + na)}), and for a recent extinction the range should start at the first date
@@ -87,9 +104,48 @@ Following the paper, the best estimate of the extinction time is the first
 unit at which the shadow value reaches 0.5, and credible limits are the
 first units at which it exceeds \code{1 - alpha} (one-sided) or \code{alpha / 2} and
 \code{1 - alpha / 2} (two-sided). A species with fewer than three units with
-sightings cannot be analysed. The versions of the paper that use sampling
-controls (several sampling events per unit) and the maximum-likelihood
-alternative of its Alternative Method section are not implemented.
+sightings cannot be analysed.
+
+The variants in the paper's list of details are available:
+\itemize{
+\item \code{dummy_presence = TRUE} subtracts a dummy presence from the numerator of
+\code{ps}, \code{(np - 3) / (np - 2 + na)} (or \code{(np - 2) / (np - 1 + na)} with
+\code{truncated = TRUE}), which the paper recommends for ranges of only a few
+units, where \code{ps = 1} would otherwise be likely (its detail 6).
+\item \code{copernican = TRUE} doubles the range used for the prior, for an
+observation period thought to be placed at random within the true range
+(its detail 2; the paper's simulations do not use it).
+\item \code{effort} gives the number of sampling events in each time unit (sightings
+of the focal species or of "sampling controls", species with analogous
+sampling properties), so that a unit without any sampling counts as no
+evidence (its details 7 and 8). \code{ps} is then the proportion of the
+sampling events between the first and the last sighting that yielded the
+focal species (with the same \code{- 2} or \code{- 1} terms, \code{np} and \code{na} now
+counting events), and a unit with \code{n[t]} events is missed with
+probability \code{(1 - ps)^n[t]} instead of \code{1 - ps}. The paper says that
+\code{1 - (1 - ps)^n[t]} is substituted for \code{1 - ps}; that expression is the
+probability of at least one sighting, so the function follows the
+preceding sentence of the paper, where \code{(1 - ps)^n[t]} is the probability
+of failing to find the species. The range used for the prior still counts
+time units.
+\item \code{rate = "ml"} or \code{"posterior"} estimates \code{E} by the paper's Alternative
+Method instead of from the range: each unit after the first sighting has
+probability \verb{(1 - E)^t ps} if it is a presence and \code{(1 - E)^t (1 - ps)} if
+it is an absence within the range, and an absence after the last sighting
+has probability \code{1 - (1 - E)^t + (1 - E)^t (1 - ps)} (equation 5), where
+\code{t} counts the units since the first sighting (plus the range \code{r} when
+\code{truncated = TRUE}, as the paper suggests). The product over the units up
+to \code{test_year} is maximised (\code{"ml"}), or averaged over \code{E} with a uniform
+prior (\code{"posterior"}, the posterior mean), and \code{E} is then used in
+equation 4. \code{base}, \code{adjust_range} and \code{copernican} do not enter this
+estimate, and it cannot be combined with \code{effort} or \code{run_based}, which
+the paper does not discuss for it. The absences after the last sighting
+enter the likelihood, so the estimate of \code{E} depends strongly on
+\code{test_year}: with few such absences the maximum is at or near \code{E = 0}
+(the survival term \code{(1 - E)^t} of every unit in the range outweighs
+them), and with many it approaches the range-based value. The paper does
+not evaluate this method in its simulations.
+}
 }
 \examples{
 # a species seen in 14 of 50 units (about once every four), then not seen
@@ -98,6 +154,15 @@ sd <- sighting_data(data.frame(time = times, count = 1))
 alroy2014(sd, test_year = 80)
 head(alroy2014(sd, test_year = 80, data_out = TRUE))
 alroy2014(sd, test_year = 80, run_based = TRUE, interval = "two-sided")
+
+# E by maximum likelihood (the paper's Alternative Method); it depends on
+# how long the absences after the last sighting run
+alroy2014(sd, test_year = 200, rate = "ml")$E
+alroy2014(sd, test_year = 200)$E
+
+# sampling controls: three sampling events in every unit, so that each
+# unit after the last sighting is stronger evidence of extinction
+alroy2014(sd, test_year = 80, effort = rep(3, 81))
 
 }
 \references{

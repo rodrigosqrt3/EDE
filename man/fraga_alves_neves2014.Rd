@@ -4,7 +4,13 @@
 \alias{fraga_alves_neves2014}
 \title{Fraga Alves & Neves (2014) end-point estimator for the Gumbel domain}
 \usage{
-fraga_alves_neves2014(sd, k = NULL, events = FALSE)
+fraga_alves_neves2014(
+  sd,
+  k = NULL,
+  events = FALSE,
+  bound = FALSE,
+  alpha = 0.05
+)
 }
 \arguments{
 \item{sd}{A \link{sighting_data} object.}
@@ -15,10 +21,17 @@ for the largest admissible value (\code{floor(n / 2)}).}
 
 \item{events}{If \code{FALSE} (default), count each distinct sighting time once;
 if \code{TRUE}, count every sighting event.}
+
+\item{bound}{If \code{TRUE}, compute the upper confidence bound of Fraga Alves,
+Neves & Rosario (2016).}
+
+\item{alpha}{Significance level of the bound, in (0, 1).}
 }
 \value{
-An \link{ede_estimate} object with \code{estimate} and no interval, plus the
-component \code{k}.
+An \link{ede_estimate} object with \code{estimate}, plus the component \code{k}.
+With \code{bound = TRUE}, the one-sided upper bound in \code{upper} and the
+components \code{gamma} and \code{scale} (the estimates of the extreme value index
+and of \code{a}); otherwise \code{lower} and \code{upper} are \code{NA}.
 }
 \description{
 Estimates the extinction time as the finite right end-point of the sighting
@@ -39,10 +52,29 @@ to one. It is therefore never earlier than the last sighting, which the
 usual estimators for the Weibull domain do not guarantee, and it uses the
 \verb{2k} latest sightings.
 
-The limiting distribution of the estimator depends on unknown auxiliary
-functions of the sampling distribution, so Fraga Alves & Neves (2014)
-provide no interval, and neither does this function: \code{lower} and \code{upper}
-are \code{NA}.
+Fraga Alves & Neves (2014) give no interval. Fraga Alves, Neves & Rosario
+(2016) extend the estimator to the Weibull domain (extreme value index
+\code{gamma < 0}) and, for \verb{-1/2 < gamma < 0}, derive from its Weibull limit an
+approximate one-sided upper confidence bound (their equation 14):
+\code{estimate - a * (h(gamma) + k^gamma * q)}, with
+\code{h(gamma) = ((2^(-gamma) - 1) / (gamma * log(2)) + 1) / gamma} (equation
+11) and \code{q = (-log(alpha))^(-gamma) / gamma}. \code{gamma} and the scale \code{a} are
+estimated as in their equations 19-21 from the excesses of the \code{k} latest
+sightings over the \code{(k + 1)}-th latest one, \code{e[i] = t[i] - t[k + 1]}: with
+\code{N1 = mean(e)} and \code{N2 = mean(e^2)}, \code{gamma = 1 - 0.5 / (1 - N1^2 / N2)}
+and \code{a = N1 * (1 - gamma)}. The same \code{k} is used for the estimate and for
+\code{gamma} and \code{a}, as in the paper's application, which reports a single \code{k}.
+Set \code{bound = TRUE} to compute it. When the estimated \code{gamma} is not in
+\verb{(-1/2, 0)} the limit used by the bound does not hold, and \code{upper} is \code{NA}
+with a warning. For sighting records, \code{gamma} in \verb{(-1/2, 0)} means a
+sighting rate that falls gradually to zero at the extinction time; a
+roughly constant rate gives \code{gamma} near -1, outside the range. The paper
+gives no example that can be reproduced here (its application uses data
+that are not published with it). The bound is approximate and converges
+slowly when \code{gamma} is near 0, as the paper notes: in simulations of its
+Beta model 4 (1000 to 5000 values, \code{k} from 25 to 200) we found a coverage
+of a nominal 95\% bound of 0.53-0.68 for \code{gamma = -0.2} and 0.85-0.93 for
+\code{gamma = -0.4}.
 
 Each distinct sighting time counts once by default, as in \code{\link[=robson1964]{robson1964()}};
 set \code{events = TRUE} to count every sighting event, as \code{\link[=ole]{ole()}} does.
@@ -54,11 +86,23 @@ sd <- sighting_data(data.frame(year = c(1900, 1904, 1909, 1911, 1913, 1918,
 fraga_alves_neves2014(sd)
 fraga_alves_neves2014(sd, k = 3)
 
+# the upper bound of Fraga Alves, Neves & Rosario (2016) needs a sighting
+# rate that declines towards the end of the record (for the record above
+# the estimated index is below -1/2 and the bound would be NA)
+declining <- c(1901:1910, 1912:1915, 1917, 1918, 1920, 1921, 1923, 1925,
+               1927, 1929, 1931, 1934, 1937, 1940, 1944, 1950, 1958)
+sd2 <- sighting_data(data.frame(year = declining, sightings = 1))
+fraga_alves_neves2014(sd2, k = 14, bound = TRUE)
+
 }
 \references{
 Fraga Alves, I., & Neves, C. (2014). Estimation of the finite right
 endpoint in the Gumbel domain. Statistica Sinica, 24(4), 1811-1835.
 doi:10.5705/ss.2013.183
+
+Fraga Alves, I., Neves, C., & Rosario, P. (2016). A general estimator for
+the right endpoint with an application to supercentenarian women's
+records. arXiv:1412.3972 (version 3).
 }
 \seealso{
 \code{\link[=hall_wang1999]{hall_wang1999()}} and \code{\link[=ole]{ole()}} for the Weibull domain.

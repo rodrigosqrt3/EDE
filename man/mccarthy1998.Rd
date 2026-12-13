@@ -47,8 +47,14 @@ specimens collected as the effort index.
 The count \code{N} and the origin are those of \code{\link[=solow1993]{solow1993()}}: the earliest time
 of \code{sd} defines the origin, one sighting there is omitted, and every other
 sighting event is counted. The time unit is one whole number of the time
-scale (typically a year), as in McCarthy's data; \code{sd$time} must be integers
-and effort must be given for every time unit from the origin to \code{test_year}.
+scale; \code{sd$time} must be integers and effort must be given for every time
+unit from the origin to \code{test_year}. McCarthy uses years, but a finer unit
+can be used by recoding the times: Roberts & Jaric (2020) compare dates to
+the month, so the month is the unit of their analysis. To ask when persistence would be rejected if
+no further sightings were made, extend \code{effort} and \code{test_year} beyond the
+data with projected effort; Roberts & Jaric (2020) use the mean, and the
+mean plus and minus one standard deviation, of the yearly effort in the
+last ten years of their data.
 Inverting the test gives the one-sided upper bound reported in \code{upper}: the
 earliest time unit after the last sighting at which \code{p <= alpha}.
 
@@ -76,6 +82,7 @@ doi:10.1016/S0006-3207(97)00048-7
 
 Roberts, D. L., & Jaric, I. (2020). Inferring the extinction of species
 known only from a single specimen. Oryx, 54(2), 161-166.
+doi:10.1017/S0030605319000590
 
 Solow, A. R. (1993a). Inferring extinction from sighting data. Ecology,
 74(3), 962-964.
